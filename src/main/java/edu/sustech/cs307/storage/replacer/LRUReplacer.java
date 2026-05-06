@@ -14,14 +14,38 @@ public class LRUReplacer implements PageReplacer {
     }
 
     public int Victim() {
-        return -1;
+        if (LRUList.isEmpty()) {
+            return -1;
+        }
+        int lastPage = LRUList.pollLast();
+        LRUHash.remove(lastPage);
+        return lastPage;
+
     }
 
     public void Pin(int frameId) {
+        if (LRUList.size() + pinnedFrames.size() >= maxSize) {
+            if (! pinnedFrames.contains(frameId)) {
+                throw new RuntimeException("REPLACER IS FULL");
+            }
+        }
+        LRUHash.remove(frameId);
+        LRUList.remove((Integer) frameId);
+        pinnedFrames.add(frameId);
     }
 
 
     public void Unpin(int frameId) {
+        if (!pinnedFrames.contains(frameId)) {
+            throw new RuntimeException("UNPIN PAGE NOT FOUND");
+        }
+        pinnedFrames.remove(frameId);
+
+        if (LRUHash.contains(frameId)){
+            LRUList.remove((Integer)frameId);
+        }
+        LRUHash.add(frameId);
+        LRUList.addFirst(frameId);
     }
 
 
